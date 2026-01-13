@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Psychologist {
+  id           String @id @default(uuid())
+  name         String
+  email        String @unique
+  config_moeda String @default("BRL")
+  appointments Appointment[]
+  transactions Transaction[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Patient {
+  id                  String @id @default(uuid())
+  name                String
+  email               String?
+  telefone            String?
+  data_nascimento     DateTime?
+  anotacoes_historico String?
+  status              String @default("ativo") // ativo, inativo
+  appointments        Appointment[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Appointment {
+  id             String @id @default(uuid())
+  patientId      String
+  psychologistId String?
+  data_hora      DateTime
+  status         String @default("agendado") // agendado, realizado, cancelado
+  valor_sessao   Float
+  notas_sessao   String?
+  
+  patient        Patient @relation(fields: [patientId], references: [id])
+  psychologist   Psychologist? @relation(fields: [psychologistId], references: [id])
+  transactions   Transaction[]
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Transaction {
+  id             String @id @default(uuid())
+  appointmentId  String?
+  psychologistId String?
+  tipo           String // entrada, saida
+  valor          Float
+  data           DateTime
+  categoria      String // consulta, aluguel, supervisao, outros
+  descricao      String?
+
+  appointment    Appointment? @relation(fields: [appointmentId], references: [id])
+  psychologist   Psychologist? @relation(fields: [psychologistId], references: [id])
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
